@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function validRoomId(roomId) {
+      return roomId.matches('^[a-f0-9]{64}$');
+    }
+    match /rooms/{roomId} {
+      // Секретный случайный ID комнаты — ключ доступа.
+      allow get: if validRoomId(roomId);
+      allow list: if false;
+      allow create: if validRoomId(roomId)
+        && request.resource.data.keys().hasOnly(['createdAt', 'createdBy'])
+        && request.resource.data.createdAt is number
+        && request.resource.data.createdBy in ['anya', 'illia'];
+      allow update, delete: if false;
+      match /days/{dayId} {
+        allow read: if validRoomId(roomId)
+          && exists(/databases/$(database)/documents/rooms/$(roomId))
+          && dayId.matches('^([1-9]|[1-8][0-9]|90)$');
+        allow create, update: if validRoomId(roomId)
+          && exists(/databases/$(database)/documents/rooms/$(roomId))
+          && dayId.matches('^([1-9]|[1-8][0-9]|90)$')
+          && request.resource.data.keys().hasOnly(['anya', 'illia', 'updatedAt'])
+          && request.resource.data.anya is bool
+          && request.resource.data.illia is bool
+          && request.resource.data.updatedAt is number;
+        allow delete: if false;
+      }
+    }
+  }
+}
