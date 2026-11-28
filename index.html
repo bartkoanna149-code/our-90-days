@@ -24,6 +24,23 @@ function enter(){localStorage.setItem("our90_room",room);localStorage.setItem("o
 async function setDone(field,value){dayData[current]={anya:!!dayData[current]?.anya,illia:!!dayData[current]?.illia,[field]:value};render();try{await setDoc(doc(db,"rooms",room,"days",String(current)),{...dayData[current],updatedAt:Date.now()},{merge:true})}catch(e){alert("Не удалось сохранить: "+e.message)}}
 function done(n){return !!(dayData[n]?.anya&&dayData[n]?.illia)}
 function render(){if($("app").classList.contains("hidden"))return;let t=tasks[current-1];$("daylabel").textContent=`ДЕНЬ ${current} ИЗ 90`;$("tasktitle").textContent=t[0];$("taskdesc").textContent=t[1];$("anyaCheck").checked=!!dayData[current]?.anya;$("illiaCheck").checked=!!dayData[current]?.illia;$("prev").disabled=current===1;$("next").disabled=current===90;let n=tasks.filter((_,i)=>done(i+1)).length,p=Math.round(n/90*100);$("bar").style.width=p+"%";$("donecount").textContent=`${n} из 90 дней вместе`;$("percent").textContent=p+"%";$("remaining").textContent=90-n;$("days").innerHTML="";tasks.forEach((_,i)=>{let d=i+1,b=document.createElement("button");b.className="day"+(d===current?" active":"")+(done(d)?" done":"");b.textContent=d;b.onclick=()=>{current=d;render()};$("days").appendChild(b)})}
-$("create").onclick=createRoom;$("join").onclick=joinRoom;$("anyaCheck").onchange=e=>setDone("anya",e.target.checked);$("illiaCheck").onchange=e=>setDone("illia",e.target.checked);$("prev").onclick=()=>{current=Math.max(1,current-1);render()};$("next").onclick=()=>{current=Math.min(90,current+1);render()};$("copyCode").onclick=async()=>{try{const invite=new URL(location.href);invite.searchParams.set("room",room);await navigator.clipboard.writeText(invite.toString());$("copyCode").textContent="Ссылка скопирована ♡"}catch{$("copyCode").textContent="Не удалось скопировать — скопируйте ссылку из адресной строки"}};$("leave").onclick=()=>{if(unsubscribe)unsubscribe();$("app").classList.add("hidden");$("setup").classList.remove("hidden");msg("Вы вышли на этом устройстве. Комната и отметки сохранены.")};
-const roomFromLink=new URLSearchParams(location.search).get("room");if(roomFromLink){msg("Ссылка распознана. Выбери своё имя и нажми «Открыть нашу комнату по ссылке».")}
+$("create").onclick=createRoom;$("join").onclick=joinRoom;$("anyaCheck").onchange=e=>setDone("anya",e.target.checked);$("illiaCheck").onchange=e=>setDone("illia",e.target.checked);$("prev").onclick=()=>{current=Math.max(1,current-1);render()};$("next").onclick=()=>{current=Math.min(90,current+1);render()};$("copyCode").onclick=async()=>{try{const invite=new URL(location.href);invite.searchParams.set("room",room);await navigator.clipboard.writeText(invite.toString());$("copyCode").textContent="Ссылка скопирована ♡"}catch{$("copyCode").textContent="Не удалось скопировать — скопируйте ссылку из адресной строки"}};$("leave").onclick=()=>{if(unsubscribe)unsubscribe();localStorage.removeItem("our90_room");localStorage.removeItem("our90_who");$("app").classList.add("hidden");$("setup").classList.remove("hidden");msg("Вы вышли на этом устройстве. Комната и отметки сохранены.")};
+const roomFromLink=new URLSearchParams(location.search).get("room");
+if(roomFromLink){msg("Ссылка распознана. Выбери своё имя и нажми «Открыть нашу комнату по ссылке».");}
+else {
+  // Автоматически восстанавливаем последнюю комнату после обновления страницы.
+  (async()=>{
+    const savedRoom=localStorage.getItem("our90_room")||"";
+    const savedWho=localStorage.getItem("our90_who")||"anya";
+    if(!/^[a-f0-9]{64}$/.test(savedRoom)) return;
+    who=(savedWho==="illia"?"illia":"anya");
+    $("who").value=who;
+    msg("Восстанавливаем вашу комнату…");
+    try {
+      const saved=await getDoc(doc(db,"rooms",savedRoom));
+      if(saved.exists()) { room=savedRoom; enter(); }
+      else { localStorage.removeItem("our90_room"); localStorage.removeItem("our90_who"); msg("Старая комната не найдена. Создайте новую или откройте ссылку-приглашение."); }
+    } catch(e) { msg("Не удалось восстановить комнату: "+e.message); }
+  })();
+}
 </script></body></html>
