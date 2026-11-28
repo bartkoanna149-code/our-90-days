@@ -10,7 +10,7 @@
 <div class="card"><div class="taskday" id="daylabel">ДЕНЬ 1 ИЗ 90</div><div class="tasktitle" id="tasktitle"></div><p class="taskdesc" id="taskdesc"></p><label class="person"><input type="checkbox" id="anyaCheck"><span>Аня выполнила задание</span></label><label class="person"><input type="checkbox" id="illiaCheck"><span>Илля выполнил задание</span></label><div class="row"><button class="btn alt" id="prev">← Назад</button><button class="btn" id="next">Далее →</button></div><p class="muted">День засчитывается, когда отметились оба.</p></div>
 <div class="card"><h2>Ваш общий прогресс ♡</h2><div class="bar"><span id="bar"></span></div><div class="stats"><span id="donecount">0 из 90 дней</span><b id="percent">0%</b></div><p class="muted" id="welcome"></p><button class="btn alt" id="copyCode">Скопировать секретную ссылку</button><button class="btn alt" id="leave">Выйти из комнаты на этом устройстве</button></div></div>
 <div class="card"><h2>Все 90 дней</h2><p class="muted">Нажми на день, чтобы открыть задание.</p><div class="days" id="days"></div></div></section><footer>Сделано с любовью для Ани и Илли ♡</footer></main>
-<script type="module">
+<script>
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,doc,setDoc,getDoc,onSnapshot,collection} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 // ВСТАВЬ СЮДА настройки своего приложения из Firebase Console
